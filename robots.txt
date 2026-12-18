@@ -1,4 +1,3 @@
 User-agent: *
 Allow: /
-
-Sitemap: https://tuabogadolaboral.com.co/sitemap.xml
+Sitemap: https://tuabogadolaboralbarranquilla.com/sitemap.xml
