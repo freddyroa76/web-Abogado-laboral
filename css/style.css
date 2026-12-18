@@ -1965,3 +1965,188 @@ select.form-control {
     padding: 0 20px;
   }
 }
+
+/* =========================================
+   WIDGET FLOTANTE DE CONSULTA WHATSAPP
+   ========================================= */
+.wa-widget {
+  position: fixed;
+  bottom: 95px;
+  right: 20px;
+  width: 340px;
+  max-width: calc(100vw - 32px);
+  background-color: #ffffff;
+  border-radius: 14px;
+  box-shadow: 0 12px 32px rgba(16, 33, 75, 0.25);
+  border: 1px solid rgba(16, 33, 75, 0.1);
+  z-index: 2100;
+  overflow: hidden;
+  font-family: "Lato", "Montserrat", sans-serif;
+  color: #222222;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(14px) scale(0.97);
+  transition: opacity 0.22s ease, transform 0.22s ease, visibility 0.22s ease;
+  box-sizing: border-box;
+}
+
+.wa-widget.open {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0) scale(1);
+}
+
+.wa-widget *,
+.wa-widget *::before,
+.wa-widget *::after {
+  box-sizing: border-box;
+}
+
+.wa-widget-header {
+  background: linear-gradient(135deg, #075e54 0%, #128c7e 100%);
+  color: #ffffff;
+  padding: 14px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.wa-widget-header-info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.wa-widget-avatar {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background-color: rgba(255, 255, 255, 0.18);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  flex-shrink: 0;
+}
+
+.wa-widget-header-info strong {
+  display: block;
+  font-size: 0.95rem;
+  font-weight: 700;
+  line-height: 1.2;
+  color: #ffffff;
+}
+
+.wa-widget-header-info span {
+  display: block;
+  font-size: 0.78rem;
+  opacity: 0.9;
+  color: #e9f7f5;
+}
+
+.wa-widget-close {
+  background: transparent;
+  border: none;
+  color: #ffffff;
+  font-size: 24px;
+  line-height: 1;
+  cursor: pointer;
+  padding: 2px 6px;
+  border-radius: 6px;
+  transition: background-color 0.2s ease;
+}
+
+.wa-widget-close:hover {
+  background-color: rgba(255, 255, 255, 0.18);
+}
+
+.wa-widget-form {
+  padding: 16px;
+  background-color: #ffffff;
+}
+
+.wa-widget-intro {
+  margin: 0 0 12px 0;
+  font-size: 0.86rem;
+  color: #4a5568;
+  line-height: 1.4;
+}
+
+.wa-widget-field {
+  margin-bottom: 12px;
+}
+
+.wa-widget-field label {
+  display: block;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #10214b;
+  margin-bottom: 5px;
+}
+
+.wa-widget-field input,
+.wa-widget-field textarea {
+  width: 100%;
+  padding: 9px 11px;
+  font-size: 0.9rem;
+  font-family: inherit;
+  color: #222222;
+  background-color: #f8fafc;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  outline: none;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.wa-widget-field textarea {
+  resize: vertical;
+  min-height: 74px;
+}
+
+.wa-widget-field input:focus,
+.wa-widget-field textarea:focus {
+  border-color: #128c7e;
+  background-color: #ffffff;
+}
+
+.wa-widget-error {
+  margin: 0 0 10px 0;
+  font-size: 0.8rem;
+  color: #c53030;
+  min-height: 1.1em;
+}
+
+.wa-widget-submit {
+  width: 100%;
+  padding: 11px 16px;
+  background-color: #25d366;
+  color: #ffffff;
+  border: none;
+  border-radius: 8px;
+  font-size: 0.94rem;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: background-color 0.2s ease, transform 0.15s ease;
+}
+
+.wa-widget-submit:hover {
+  background-color: #128c7e;
+}
+
+.wa-widget-submit:active {
+  transform: scale(0.99);
+}
+
+@media (max-width: 480px) {
+  .wa-widget {
+    right: 16px;
+    bottom: 88px;
+    width: calc(100vw - 32px);
+  }
+}
