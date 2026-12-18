@@ -197,11 +197,11 @@ document.addEventListener("DOMContentLoaded", function () {
 
       errorEl.textContent = "";
       const mensaje =
-        "Hola, escribo desde tuabogadolaboralbarranquilla.com.\n\n" +
-        "*Nombre:* " +
+        "Mensaje desde tuabogadolaboralbarranquilla.com\n" +
+        "Nombre: " +
         nombre +
         "\n" +
-        "*Motivo de consulta:* " +
+        "Solicitud: " +
         asunto;
 
       const waUrl = waBaseHref + "?text=" + encodeURIComponent(mensaje);
