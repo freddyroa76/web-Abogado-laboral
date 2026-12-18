@@ -1,4 +1,4 @@
-const CACHE_NAME = "abogado-laboral-v31";
+const CACHE_NAME = "abogado-laboral-v32";
 const ASSETS_TO_CACHE = [
   "./",
   "./index.html",
