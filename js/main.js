@@ -87,84 +87,131 @@ document.addEventListener("DOMContentLoaded", function () {
     });
   }
 
-  // Floating WhatsApp quick-consultation widget
+  // Floating WhatsApp quick-consultation widget (lazy-mounted on first click to avoid FOUC)
   const waBtn = document.querySelector(".whatsapp-btn");
   if (waBtn) {
-    const waBaseHref = (waBtn.getAttribute("href") || "https://wa.me/573217927495").split("?")[0];
+    const waBaseHref = (
+      waBtn.getAttribute("href") || "https://wa.me/573217927495"
+    ).split("?")[0];
     waBtn.setAttribute("aria-haspopup", "dialog");
     waBtn.setAttribute("aria-expanded", "false");
 
-    const widget = document.createElement("div");
-    widget.className = "wa-widget";
-    widget.setAttribute("role", "dialog");
-    widget.setAttribute("aria-modal", "false");
-    widget.setAttribute("aria-labelledby", "wa-widget-title");
-    widget.setAttribute("aria-hidden", "true");
-    widget.innerHTML =
-      '<div class="wa-widget-header">' +
-      '  <div class="wa-widget-header-info">' +
-      '    <span class="wa-widget-avatar" aria-hidden="true"><i class="fab fa-whatsapp"></i></span>' +
-      '    <div>' +
-      '      <strong id="wa-widget-title">Consulta por WhatsApp</strong>' +
-      '      <span>Tu Abogado Laboral Barranquilla</span>' +
-      '    </div>' +
-      '  </div>' +
-      '  <button type="button" class="wa-widget-close" aria-label="Cerrar formulario de WhatsApp">&times;</button>' +
-      '</div>' +
-      '<form class="wa-widget-form" novalidate>' +
-      '  <p class="wa-widget-intro">Cuéntenos brevemente su caso para iniciar la conversación:</p>' +
-      '  <div class="wa-widget-field">' +
-      '    <label for="wa-client-name">Su nombre *</label>' +
-      '    <input type="text" id="wa-client-name" name="nombre" required maxlength="80" autocomplete="name" placeholder="Ej. Carlos Pérez" />' +
-      '  </div>' +
-      '  <div class="wa-widget-field">' +
-      '    <label for="wa-client-subject">Motivo de la consulta *</label>' +
-      '    <textarea id="wa-client-subject" name="asunto" rows="3" required maxlength="300" placeholder="Ej. Despido sin justa causa, liquidación o pensión..."></textarea>' +
-      '  </div>' +
-      '  <p class="wa-widget-error" role="alert" aria-live="polite"></p>' +
-      '  <button type="submit" class="wa-widget-submit">' +
-      '    <i class="fab fa-whatsapp" aria-hidden="true"></i> Enviar por WhatsApp' +
-      '  </button>' +
-      '</form>';
-
-    document.body.appendChild(widget);
-
-    const closeBtn = widget.querySelector(".wa-widget-close");
-    const form = widget.querySelector(".wa-widget-form");
-    const nameInput = widget.querySelector("#wa-client-name");
-    const subjectInput = widget.querySelector("#wa-client-subject");
-    const errorEl = widget.querySelector(".wa-widget-error");
-
-    const openWidget = () => {
-      widget.classList.add("open");
-      widget.setAttribute("aria-hidden", "false");
-      waBtn.setAttribute("aria-expanded", "true");
-      errorEl.textContent = "";
-      setTimeout(() => nameInput.focus(), 120);
-    };
+    let widget = null;
+    let nameInput = null;
+    let subjectInput = null;
+    let errorEl = null;
 
     const closeWidget = (returnFocus) => {
+      if (!widget) return;
       widget.classList.remove("open");
       widget.setAttribute("aria-hidden", "true");
       waBtn.setAttribute("aria-expanded", "false");
-      errorEl.textContent = "";
+      if (errorEl) errorEl.textContent = "";
       if (returnFocus) waBtn.focus();
+    };
+
+    const mountWidget = () => {
+      if (widget) return;
+      widget = document.createElement("div");
+      widget.className = "wa-widget";
+      widget.setAttribute("role", "dialog");
+      widget.setAttribute("aria-modal", "false");
+      widget.setAttribute("aria-labelledby", "wa-widget-title");
+      widget.setAttribute("aria-hidden", "true");
+      widget.innerHTML =
+        '<div class="wa-widget-header">' +
+        '  <div class="wa-widget-header-info">' +
+        '    <span class="wa-widget-avatar" aria-hidden="true"><i class="fab fa-whatsapp"></i></span>' +
+        '    <div>' +
+        '      <strong id="wa-widget-title">Consulta por WhatsApp</strong>' +
+        '      <span>Tu Abogado Laboral Barranquilla</span>' +
+        '    </div>' +
+        '  </div>' +
+        '  <button type="button" class="wa-widget-close" aria-label="Cerrar formulario de WhatsApp">&times;</button>' +
+        '</div>' +
+        '<form class="wa-widget-form" novalidate>' +
+        '  <p class="wa-widget-intro">Cuéntenos brevemente su caso para iniciar la conversación:</p>' +
+        '  <div class="wa-widget-field">' +
+        '    <label for="wa-client-name">Su nombre *</label>' +
+        '    <input type="text" id="wa-client-name" name="nombre" required maxlength="80" autocomplete="name" placeholder="Ej. Carlos Pérez" />' +
+        '  </div>' +
+        '  <div class="wa-widget-field">' +
+        '    <label for="wa-client-subject">Motivo de la consulta *</label>' +
+        '    <textarea id="wa-client-subject" name="asunto" rows="3" required maxlength="300" placeholder="Ej. Despido sin justa causa, liquidación o pensión..."></textarea>' +
+        '  </div>' +
+        '  <p class="wa-widget-error" role="alert" aria-live="polite"></p>' +
+        '  <button type="submit" class="wa-widget-submit">' +
+        '    <i class="fab fa-whatsapp" aria-hidden="true"></i> Enviar por WhatsApp' +
+        '  </button>' +
+        '</form>';
+
+      document.body.appendChild(widget);
+
+      const closeBtn = widget.querySelector(".wa-widget-close");
+      const form = widget.querySelector(".wa-widget-form");
+      nameInput = widget.querySelector("#wa-client-name");
+      subjectInput = widget.querySelector("#wa-client-subject");
+      errorEl = widget.querySelector(".wa-widget-error");
+
+      closeBtn.addEventListener("click", () => closeWidget(true));
+
+      form.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const nombre = nameInput.value.trim();
+        const asunto = subjectInput.value.trim();
+
+        if (!nombre) {
+          errorEl.textContent = "Por favor, escriba su nombre.";
+          nameInput.focus();
+          return;
+        }
+        if (!asunto) {
+          errorEl.textContent =
+            "Por favor, indique brevemente el motivo de su consulta.";
+          subjectInput.focus();
+          return;
+        }
+
+        errorEl.textContent = "";
+        const mensaje =
+          "Mensaje desde tuabogadolaboralbarranquilla.com\n" +
+          "Nombre: " +
+          nombre +
+          "\n" +
+          "Solicitud: " +
+          asunto;
+
+        const waUrl = waBaseHref + "?text=" + encodeURIComponent(mensaje);
+        window.open(waUrl, "_blank", "noopener,noreferrer");
+        form.reset();
+        closeWidget(false);
+      });
+    };
+
+    const openWidget = () => {
+      mountWidget();
+      window.requestAnimationFrame(() => {
+        widget.classList.add("open");
+        widget.setAttribute("aria-hidden", "false");
+        waBtn.setAttribute("aria-expanded", "true");
+        errorEl.textContent = "";
+        setTimeout(() => nameInput.focus(), 120);
+      });
     };
 
     waBtn.addEventListener("click", (e) => {
       e.preventDefault();
       e.stopPropagation();
-      if (widget.classList.contains("open")) {
+      if (widget && widget.classList.contains("open")) {
         closeWidget(false);
       } else {
         openWidget();
       }
     });
 
-    closeBtn.addEventListener("click", () => closeWidget(true));
-
     document.addEventListener("click", (e) => {
       if (
+        widget &&
         widget.classList.contains("open") &&
         !widget.contains(e.target) &&
         !waBtn.contains(e.target)
@@ -174,40 +221,9 @@ document.addEventListener("DOMContentLoaded", function () {
     });
 
     document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape" && widget.classList.contains("open")) {
+      if (e.key === "Escape" && widget && widget.classList.contains("open")) {
         closeWidget(true);
       }
-    });
-
-    form.addEventListener("submit", (e) => {
-      e.preventDefault();
-      const nombre = nameInput.value.trim();
-      const asunto = subjectInput.value.trim();
-
-      if (!nombre) {
-        errorEl.textContent = "Por favor, escriba su nombre.";
-        nameInput.focus();
-        return;
-      }
-      if (!asunto) {
-        errorEl.textContent = "Por favor, indique brevemente el motivo de su consulta.";
-        subjectInput.focus();
-        return;
-      }
-
-      errorEl.textContent = "";
-      const mensaje =
-        "Mensaje desde tuabogadolaboralbarranquilla.com\n" +
-        "Nombre: " +
-        nombre +
-        "\n" +
-        "Solicitud: " +
-        asunto;
-
-      const waUrl = waBaseHref + "?text=" + encodeURIComponent(mensaje);
-      window.open(waUrl, "_blank", "noopener,noreferrer");
-      form.reset();
-      closeWidget(false);
     });
   }
 

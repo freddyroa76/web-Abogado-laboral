@@ -1985,6 +1985,7 @@ select.form-control {
   color: #222222;
   opacity: 0;
   visibility: hidden;
+  pointer-events: none;
   transform: translateY(14px) scale(0.97);
   transition: opacity 0.22s ease, transform 0.22s ease, visibility 0.22s ease;
   box-sizing: border-box;
@@ -1993,6 +1994,7 @@ select.form-control {
 .wa-widget.open {
   opacity: 1;
   visibility: visible;
+  pointer-events: auto;
   transform: translateY(0) scale(1);
 }
 
